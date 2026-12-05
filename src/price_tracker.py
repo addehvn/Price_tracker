@@ -5,11 +5,11 @@ import bs4
 event=threading.Event()
 
 def check(scraper,l, timer):
-    price_list={}
     old_price=None
     print()
     print('checking starts...')
     while not event.is_set() : 
+        price_list={}
         new_price={}
         data=links.data(l)      
         stop=event.wait(timer)
@@ -23,16 +23,17 @@ def check(scraper,l, timer):
         for k , v  in price_list.items():
             new_price[k]=v
         if old_price==None:
-            old_price=new_price
-            continue
-        if old_price!=new_price:
-            print(f'price has changed')
-            print(F'PRODUCT: {k}')
-            print(f'old price:  {old_price.get(k)}')
-            print(f'new price:{v}')
-            
             old_price=new_price.copy()
-        
+            continue
+        else:
+            for k , v in new_price.items():    
+                if old_price.get(k)!=v:
+                    print(f'price has changed')
+                    print(F'PRODUCT: {k}')
+                    print(f'old price:  {old_price.get(k)}')
+                    print(f'new price:{v}')  
+        old_price=new_price.copy()
+                
 def start_check(scraper,soup):
     timer=int(input('enter timer by seconds: '))
     worker=threading.Thread(target=check,args=(scraper, soup, timer))
@@ -42,6 +43,3 @@ def start_check(scraper,soup):
     if ans: 
         event.set()
         worker.join()
-
-
-
